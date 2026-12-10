@@ -1,0 +1,41 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+entity ff_deney is
+port ( clk : in std_logic;
+sw : in std_logic_vector(1 downto 0);
+led : out std_logic_vector(15 downto 0) );
+end ff_deney;
+architecture Behavioral of ff_deney is
+signal sayac : unsigned(25 downto 0) := (others => '0');
+signal yclk : std_logic := '0'; -- 1 Hz saat
+signal j, k : std_logic; -- JK girişleri
+signal q : std_logic := '0'; -- JK çıkışı (kasa durumu)
+begin
+-- Saat bölücü (HAZIR VERİLMİŞTİR, DOKUNMAYINIZ)
+process(clk)
+begin
+if rising_edge(clk) then
+if sayac = 49_999_999 then
+sayac <= (others => '0');
+yclk <= not yclk;
+else
+sayac <= sayac + 1;
+end if;
+end if;
+end process;
+-- Girişler: şalterler (hazır verilmiştir)
+j <= sw(1); -- Aç
+k <= sw(0); -- Kilitle
+-- JK flip-flop: 3.1'de bulduğunuz ifadeyi yazınız
+process(yclk)
+begin
+if rising_edge(yclk) then
+q <= (j AND (NOT q)) OR ((NOT k) AND q) ;
+end if;
+end process;
+-- Çıkışlar: LED'ler (hazır verilmiştir)
+led(0) <= q; -- kasa durumu
+led(15) <= yclk; -- saat
+led(14 downto 1) <= (others => '0');
+end Behavioral;
